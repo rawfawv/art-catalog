@@ -1518,3 +1518,53 @@ button {
 .catalog-card.sold-out .card-image-container img {
     opacity: 0.45;
 }
+
+
+/* Purchase / artwork rental */
+.catalog-mode-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--white);
+    border-bottom: 1.5px solid var(--black);
+}
+.catalog-mode-btn {
+    padding: 15px 12px;
+    border-bottom: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+.catalog-mode-btn + .catalog-mode-btn { border-left: 1px solid var(--border-color); }
+.catalog-mode-btn.active { border-bottom-color: var(--black); background: var(--neon-yellow); }
+.catalog-mode-btn:hover:not(.active) { background: var(--light-bg); }
+.catalog-mode-btn:focus-visible { outline: 2px solid var(--black); outline-offset: -5px; }
+
+.rental-terms {
+    margin: 0 0 24px;
+    padding: 24px;
+    background: var(--white);
+    border: 1.5px solid var(--border-color);
+}
+.rental-terms h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+.rental-terms-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px 28px;
+}
+.rental-terms-grid h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.rental-terms-grid p, .rental-terms-note { font-size: 13px; line-height: 1.65; color: var(--text-muted); word-break: keep-all; overflow-wrap: anywhere; }
+.rental-terms-damage { grid-column: 1 / -1; border-top: 1px solid var(--border-color); padding-top: 14px; }
+.rental-terms-note { margin-top: 14px; }
+.inquiry-type-options { flex-wrap: wrap; row-gap: 12px; }
+@media (max-width: 600px) {
+    .rental-terms { padding: 18px; margin-bottom: 18px; }
+    .rental-terms-grid { grid-template-columns: 1fr; gap: 15px; }
+    .rental-terms-damage { grid-column: auto; }
+    .catalog-mode-btn { padding: 12px 8px; }
+}

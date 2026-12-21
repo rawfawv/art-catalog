@@ -2,6 +2,7 @@
 // Artwork Dataset
 // ==========================================================================
 const SHOW_ARTWORK_PRICES = true;
+const RENTAL_RATE = 0.04;
 
 const ARTWORKS_DATA = [
     {
@@ -180,11 +181,15 @@ const ARTWORKS_DATA = [
 // Application State
 // ==========================================================================
 let currentView = "GRID"; // GRID, POSTER, COMPACT
+let currentCatalogMode = new URLSearchParams(window.location.search).get("mode") === "rental" ? "rental" : "purchase";
 let currentSearchQuery = "";
 let currentSort = "NEW"; // NEW, ARTIST, TITLE
 
 // DOM Elements
 const catalogGrid = document.getElementById("catalog-grid");
+const catalogModeButtons = document.querySelectorAll("[data-catalog-mode]");
+const rentalTerms = document.getElementById("rental-terms");
+const purchaseInfo = document.getElementById("purchase-info");
 const searchInput = document.getElementById("catalog-search-input");
 const searchClearBtn = document.getElementById("search-clear-btn");
 const navLinks = document.querySelectorAll(".nav-link, .mobile-nav-link");
@@ -216,6 +221,7 @@ const inputPhone = document.getElementById("input-phone");
 const phoneRequiredTag = document.getElementById("phone-required-tag");
 const inquiryTypeGeneral = document.getElementById("inquiry-type-general");
 const inquiryTypePurchase = document.getElementById("inquiry-type-purchase");
+const inquiryTypeRental = document.getElementById("inquiry-type-rental");
 const purchaseOnlyFields = document.getElementById("purchase-only-fields");
 
 // Mobile Menu
@@ -264,6 +270,24 @@ const I18N = {
     label_inquiry_type: { en: "Inquiry Type", ko: "문의 유형" },
     inquiry_type_general: { en: "General Inquiry", ko: "일반 문의" },
     inquiry_type_purchase: { en: "Purchase Inquiry", ko: "구매 문의" },
+    inquiry_type_rental: { en: "Rental Inquiry", ko: "대여 문의" },
+    mode_purchase: { en: "PURCHASE", ko: "구매" },
+    mode_rental: { en: "RENTAL", ko: "대여" },
+    rental_terms_heading: { en: "Rental Terms", ko: "작품 대여 안내" },
+    rental_term_period_heading: { en: "Rental period", ko: "대여 기간" },
+    rental_term_period: { en: "Minimum 3 months. Jeju and other islands: minimum 6 months. Availability and delivery arrangements are confirmed before the agreement.", ko: "최소 3개월 (제주 및 도서지역은 최소 6개월). 대여 가능 여부와 일정은 계약 전 확인합니다." },
+    rental_term_delivery_heading: { en: "Framing & delivery", ko: "액자 및 운송" },
+    rental_term_delivery: { en: "Framing is included in the monthly rental fee. Round-trip artwork transport is not included; delivery and any installation costs are quoted separately.", ko: "월 대여료에 액자비가 포함됩니다. 작품 왕복 운송비는 미포함이며, 운송비 및 필요한 경우 설치비는 별도 안내드립니다." },
+    rental_term_damage_heading: { en: "Artwork care & damage", ko: "작품 관리 및 훼손" },
+    rental_term_damage: { en: "We document the artwork’s condition at handover and return. If damage, staining, theft or loss is attributable to the renter, the renter is responsible under the rental agreement for necessary restoration costs and substantiated loss in value. If restoration is impossible or the artwork is lost, damages are assessed with reference to the agreed artwork value and actual loss. Existing damage and normal ageing are excluded. Report damage immediately and do not attempt repairs without the artist’s approval.", ko: "작품 인수·반납 시 상태를 함께 확인합니다. 대여자의 귀책사유로 훼손·오염·도난·분실이 발생한 경우 계약에 따라 복원비 및 확인된 가치 하락분을 배상합니다. 복원 불가 또는 분실·도난 시 계약서에 명시한 작품 평가액과 실제 손해를 기준으로 배상액을 산정합니다. 기존 손상과 자연적인 노화는 제외하며, 훼손 시 즉시 알려주시고 임의로 수리하지 말아 주세요." },
+    monthly_rental: { en: "Monthly rental:", ko: "월 대여료:" },
+    rental_terms_note: { en: "Detailed conditions are set out in a separate artwork rental agreement.", ko: "세부 조건은 별도 작품 대여 계약서를 통해 확정합니다." },
+    rental_shipping_note: { en: "Framing included. Round-trip artwork transport and any installation costs are quoted separately.", ko: "액자비 포함 · 왕복 운송비 미포함 (필요 시 설치비 별도)" },
+    rental_heading: { en: "Rental Inquiry", ko: "대여 문의" },
+    rental_inquiry_text: { en: "Please let us know your desired rental period and delivery location.", ko: "희망 대여 기간과 설치 장소를 알려주시면 안내해 드리겠습니다." },
+    send_rental_inquiry: { en: "Send Rental Inquiry", ko: "대여 문의 보내기" },
+    rental_price_inquiry: { en: "Rental price on request", ko: "대여료 문의" },
+    placeholder_message_rental: { en: "Please include the artwork title, desired rental period and delivery location. (Up to 1000 characters.)", ko: "작품명, 희망 대여 기간, 설치 장소 및 문의사항을 적어주세요. (1,000자 이내)" },
     label_name: { en: "Name", ko: "이름" },
     placeholder_name: { en: "Please enter your name.", ko: "이름을 입력해 주세요." },
     label_company: { en: "Company", ko: "회사명" },
@@ -358,6 +382,44 @@ function isUnavailable(art) {
     return !!(art.soldOut || art.notForSale);
 }
 
+function isRentable(art) {
+    return !isUnavailable(art);
+}
+
+function formatRentalPrice(art) {
+    const priceKrw = Number(String(art.priceKrw || "").replace(/[^0-9]/g, ""));
+    if (!priceKrw) return t("rental_price_inquiry");
+    const rentKrw = Math.round(priceKrw * RENTAL_RATE);
+    const amount = rentKrw.toLocaleString("ko-KR");
+    return currentLang === "ko" ? "월 " + amount + "원" : "KRW " + amount + " / month";
+}
+
+function formatCatalogPrice(art) {
+    return currentCatalogMode === "rental" ? formatRentalPrice(art) : formatPrice(art);
+}
+
+function updateCatalogMode() {
+    catalogModeButtons.forEach((button) => {
+        const active = button.dataset.catalogMode === currentCatalogMode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    if (purchaseInfo) purchaseInfo.classList.toggle("hidden", currentCatalogMode === "rental");
+    if (rentalTerms) rentalTerms.classList.toggle("hidden", currentCatalogMode !== "rental");
+}
+
+function setCatalogMode(mode) {
+    if (!catalogGrid || (mode !== "purchase" && mode !== "rental")) return;
+    currentCatalogMode = mode;
+    const url = new URL(window.location.href);
+    if (mode === "rental") url.searchParams.set("mode", "rental");
+    else url.searchParams.delete("mode");
+    window.history.replaceState({}, "", url);
+    if (detailPanel) closeDetailPanel();
+    updateCatalogMode();
+    renderCatalog();
+}
+
 function formatPrice(art) {
     if (art.soldOut) return t("sold_out");
     if (art.notForSale) return t("not_for_sale");
@@ -405,7 +467,7 @@ function writeGeoCache(data) {
 function refreshPriceDisplays() {
     if (catalogGrid) renderCatalog();
     if (detailPanel && detailPanel.classList.contains("open") && currentDetailArt) {
-        detailPrice.textContent = formatPrice(currentDetailArt);
+        updateDetailCommerce(currentDetailArt);
     }
 }
 
@@ -493,11 +555,8 @@ function applyLanguage(lang) {
     if (catalogGrid) renderCatalog();
     if (detailPanel && detailPanel.classList.contains("open") && currentDetailArt) {
         detailDesc.textContent = getDescription(currentDetailArt);
-        detailPrice.textContent = formatPrice(currentDetailArt);
+        updateDetailCommerce(currentDetailArt);
         renderDetailSpecs(currentDetailArt);
-        if (currentDetailArt.shippingNote && !isUnavailable(currentDetailArt)) {
-            detailShippingNote.textContent = getShippingNote(currentDetailArt);
-        }
     }
     // Re-apply after the generic data-i18n loop above, which would otherwise
     // reset the phone tag back to "(Optional)" regardless of inquiry type.
@@ -509,17 +568,19 @@ function applyLanguage(lang) {
 // (contact.html only; no-ops elsewhere.)
 function updatePhoneRequirement() {
     if (!inputPhone || !inquiryTypePurchase) return;
+    const isRental = !!inquiryTypeRental?.checked;
     const isPurchase = inquiryTypePurchase.checked;
-    inputPhone.required = isPurchase;
+    const needsContactDetails = isPurchase || isRental;
+    inputPhone.required = needsContactDetails;
     if (phoneRequiredTag) {
-        phoneRequiredTag.textContent = isPurchase ? "*" : t("optional_tag");
-        phoneRequiredTag.className = isPurchase ? "required" : "optional-tag";
+        phoneRequiredTag.textContent = needsContactDetails ? "*" : t("optional_tag");
+        phoneRequiredTag.className = needsContactDetails ? "required" : "optional-tag";
     }
     if (purchaseOnlyFields) {
-        purchaseOnlyFields.classList.toggle("hidden", !isPurchase);
+        purchaseOnlyFields.classList.toggle("hidden", !needsContactDetails);
     }
     if (inputMessage) {
-        inputMessage.placeholder = t(isPurchase ? "placeholder_message_purchase" : "placeholder_message_general");
+        inputMessage.placeholder = t(isRental ? "placeholder_message_rental" : isPurchase ? "placeholder_message_purchase" : "placeholder_message_general");
     }
 }
 
@@ -528,6 +589,7 @@ function updatePhoneRequirement() {
 // ==========================================================================
 document.addEventListener("DOMContentLoaded", () => {
     initEventListeners();
+    updateCatalogMode();
     applyLanguage(currentLang);
     applyContactPrefill();
     checkFormSentFlag();
@@ -540,6 +602,10 @@ document.addEventListener("DOMContentLoaded", () => {
 // Event Listeners Setup
 // ==========================================================================
 function initEventListeners() {
+    catalogModeButtons.forEach((button) => {
+        button.addEventListener("click", () => setCatalogMode(button.dataset.catalogMode));
+    });
+
     // Search input (index.html only)
     if (searchInput && searchClearBtn) {
         searchInput.addEventListener("input", (e) => {
@@ -602,7 +668,13 @@ function initEventListeners() {
     if (btnEmailInquiry) {
         btnEmailInquiry.addEventListener("click", () => {
             if (!currentDetailArt || isUnavailable(currentDetailArt)) return;
-            const msg = purchaseInquiryMessage(currentDetailArt.artist, currentDetailArt.title);
+            const isRental = currentCatalogMode === "rental";
+            const msg = isRental
+                ? (currentLang === "ko"
+                    ? `안녕하세요, "${currentDetailArt.title}" 작품 대여에 관해 문의드립니다.\n희망 대여 기간: \n설치 장소: `
+                    : `Hello, I would like to inquire about renting "${currentDetailArt.title}".\nDesired rental period: \nDelivery location: `)
+                : purchaseInquiryMessage(currentDetailArt.artist, currentDetailArt.title);
+            sessionStorage.setItem("rawfaw_contact_inquiry_type", isRental ? "rental" : "purchase");
             sessionStorage.setItem("rawfaw_contact_prefill", msg);
             window.location.href = "contact.html";
         });
@@ -611,7 +683,7 @@ function initEventListeners() {
     // Contact form (contact.html only)
     if (inquiryForm) {
         // Phone is required only for Purchase Inquiry
-        [inquiryTypeGeneral, inquiryTypePurchase].forEach((radio) => {
+        [inquiryTypeGeneral, inquiryTypePurchase, inquiryTypeRental].filter(Boolean).forEach((radio) => {
             radio.addEventListener("change", updatePhoneRequirement);
         });
         updatePhoneRequirement();
@@ -682,6 +754,7 @@ function initEventListeners() {
                     if (!res.ok) throw new Error("Submit failed");
                     alert(thankYouMessage(name));
                     inquiryForm.reset();
+                    updatePhoneRequirement();
                     fileNameLabel.textContent = t("no_file_selected");
                     charCount.textContent = 0;
                 })
@@ -706,6 +779,7 @@ function renderCatalog() {
 
     // 1. Filter Data
     let filteredArtworks = ARTWORKS_DATA.filter(art => {
+        if (currentCatalogMode === "rental" && !isRentable(art)) return false;
         // Search text check
         if (currentSearchQuery.length > 0) {
             const matchTitle = art.title.toLowerCase().includes(currentSearchQuery);
@@ -776,7 +850,7 @@ function createCardHTML(art, index) {
                 <h3 class="card-title">${isHighlighted ? `${art.title}: A MASTERPIECE BY ${art.artist}` : art.title}</h3>
                 <p class="card-artist">${isHighlighted ? getDescription(art) : art.artist}</p>
                 <div class="card-meta">
-                    ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatPrice(art)}</span>` : ""}
+                    ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatCatalogPrice(art)}</span>` : ""}
                     <span class="card-badge">${isHighlighted ? t('view_artwork') : badgeLabel(art.category)}</span>
                 </div>
             </div>
@@ -786,7 +860,7 @@ function createCardHTML(art, index) {
                     <h3 class="card-title">${art.title}: A MASTERPIECE BY ${art.artist}</h3>
                     <p class="card-hover-desc">${getDescription(art)}</p>
                     <div class="card-meta">
-                        ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatPrice(art)}</span>` : ""}
+                        ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatCatalogPrice(art)}</span>` : ""}
                         <span class="card-badge">${t('view_artwork')}</span>
                     </div>
                 </div>`}
@@ -802,7 +876,7 @@ function createCardHTML(art, index) {
                 <h4 class="card-artist">${art.artist}</h4>
                 <p class="card-description">${getDescription(art)}</p>
                 <div class="card-meta">
-                    ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatPrice(art)}</span>` : ""}
+                    ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatCatalogPrice(art)}</span>` : ""}
                     <span class="card-badge"># ${badgeLabel(art.category)}</span>
                 </div>
             </div>
@@ -816,7 +890,7 @@ function createCardHTML(art, index) {
             <div class="card-info">
                 <h4 class="card-artist">${art.artist}</h4>
                 <p class="card-title">${art.title}</p>
-                ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatPrice(art)}</span>` : ""}
+                ${SHOW_ARTWORK_PRICES || isUnavailable(art) ? `<span class="card-price">${formatCatalogPrice(art)}</span>` : ""}
             </div>
         `;
     }
@@ -848,27 +922,42 @@ function renderDetailSpecs(art) {
     detailSpecs.classList.remove("hidden");
 }
 
+function updateDetailCommerce(art) {
+    const rental = currentCatalogMode === "rental";
+    const unavailable = isUnavailable(art);
+    detailPrice.textContent = formatCatalogPrice(art);
+    const priceRow = detailPrice.closest(".detail-price-row");
+    priceRow.classList.toggle("hidden", !rental && !SHOW_ARTWORK_PRICES && !unavailable);
+    const priceLabel = priceRow.querySelector(".price-label");
+    priceLabel.dataset.i18n = rental ? "monthly_rental" : unavailable ? "sale_status" : "estimated_price";
+    priceLabel.textContent = t(priceLabel.dataset.i18n);
+    if (purchaseInquiryCta) {
+        purchaseInquiryCta.classList.toggle("hidden", unavailable);
+        const labels = [
+            [".purchase-heading", rental ? "rental_heading" : "purchase_heading"],
+            [".purchase-inquiry-text", rental ? "rental_inquiry_text" : "pricing_inquiry"],
+            [".email-inquiry-btn", rental ? "send_rental_inquiry" : "send_purchase_inquiry"],
+        ];
+        labels.forEach(([selector, key]) => {
+            const element = purchaseInquiryCta.querySelector(selector);
+            if (element) {
+                element.dataset.i18n = key;
+                element.innerHTML = t(key);
+            }
+        });
+    }
+    const note = unavailable ? "" : rental ? t("rental_shipping_note") : art.shippingNote ? getShippingNote(art) : "";
+    detailShippingNote.textContent = note;
+    detailShippingNote.classList.toggle("hidden", !note);
+}
+
 function openDetailPanel(art) {
     currentDetailArt = art;
     detailTitle.textContent = art.artist;
     detailSubtitle.textContent = art.title;
     detailDesc.textContent = getDescription(art);
-    detailPrice.textContent = formatPrice(art);
-    const priceRow = detailPrice.closest(".detail-price-row");
-    priceRow.classList.toggle("hidden", !SHOW_ARTWORK_PRICES && !isUnavailable(art));
-    const priceLabel = priceRow.querySelector(".price-label");
-    priceLabel.dataset.i18n = isUnavailable(art) ? "sale_status" : "estimated_price";
-    priceLabel.textContent = t(priceLabel.dataset.i18n);
+    updateDetailCommerce(art);
     renderDetailSpecs(art);
-    // Neither sold nor not-for-sale artworks accept purchase inquiries.
-    if (purchaseInquiryCta) purchaseInquiryCta.classList.toggle("hidden", isUnavailable(art));
-    if (art.shippingNote && !isUnavailable(art)) {
-        detailShippingNote.textContent = getShippingNote(art);
-        detailShippingNote.classList.remove("hidden");
-    } else {
-        detailShippingNote.textContent = "";
-        detailShippingNote.classList.add("hidden");
-    }
     detailImg.src = art.image;
     detailImg.alt = art.title;
 
@@ -895,10 +984,11 @@ function applyContactPrefill() {
     charCount.textContent = prefill.length;
     sessionStorage.removeItem("rawfaw_contact_prefill");
 
-    // Arriving here always means the visitor clicked "Send Purchase Inquiry"
-    // — default the inquiry type accordingly so phone becomes required.
-    if (inquiryTypePurchase) {
-        inquiryTypePurchase.checked = true;
+    const type = sessionStorage.getItem("rawfaw_contact_inquiry_type");
+    sessionStorage.removeItem("rawfaw_contact_inquiry_type");
+    const radio = type === "rental" && inquiryTypeRental ? inquiryTypeRental : inquiryTypePurchase;
+    if (radio) {
+        radio.checked = true;
         updatePhoneRequirement();
     }
 }

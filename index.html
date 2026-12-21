@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=catalog-rental-20261221">
 </head>
 <body>
 
@@ -54,6 +54,11 @@
             </div>
         </div>
 
+        <nav class="catalog-mode-selector" aria-label="Catalog category">
+            <button type="button" class="catalog-mode-btn active" data-catalog-mode="purchase" aria-pressed="true" data-i18n="mode_purchase">PURCHASE</button>
+            <button type="button" class="catalog-mode-btn" data-catalog-mode="rental" aria-pressed="false" data-i18n="mode_rental">RENTAL</button>
+        </nav>
+
         <!-- Filter / Layout Switcher Controls (Reference Image 2) -->
         <section class="controls-bar">
             <div class="control-group search-bar-container" id="inline-search-container">
@@ -64,7 +69,25 @@
 
         <!-- Main Catalog Grid Container -->
         <main class="catalog-container">
-            <p data-i18n="pricing_inquiry">For artwork pricing, please get in touch by <a href="mailto:jiwooon513@gmail.com">email</a> or <a href="https://www.instagram.com/racacafa.art/">Instagram DM</a>.</p>
+            <p id="purchase-info" data-i18n="pricing_inquiry">For purchase inquiries, please get in touch by <a href="mailto:jiwooon513@gmail.com">email</a> or <a href="https://www.instagram.com/racacafa.art/">Instagram DM</a>.</p>
+            <section id="rental-terms" class="rental-terms hidden" aria-labelledby="rental-terms-heading">
+                <h2 id="rental-terms-heading" data-i18n="rental_terms_heading">Rental Terms</h2>
+                <div class="rental-terms-grid">
+                    <div>
+                        <h3 data-i18n="rental_term_period_heading">Rental period</h3>
+                        <p data-i18n="rental_term_period">Minimum 3 months. Jeju and other islands: minimum 6 months.</p>
+                    </div>
+                    <div>
+                        <h3 data-i18n="rental_term_delivery_heading">Framing &amp; delivery</h3>
+                        <p data-i18n="rental_term_delivery">Framing included; round-trip artwork transport and any installation costs are quoted separately.</p>
+                    </div>
+                    <div class="rental-terms-damage">
+                        <h3 data-i18n="rental_term_damage_heading">Artwork care &amp; damage</h3>
+                        <p data-i18n="rental_term_damage">Artwork condition is documented at handover and return. Damage attributable to the renter is handled in accordance with the rental agreement.</p>
+                    </div>
+                </div>
+                <p class="rental-terms-note" data-i18n="rental_terms_note">Detailed conditions are set out in a separate artwork rental agreement.</p>
+            </section>
             <div id="catalog-grid" class="view-grid">
                 <!-- Dynamically populated cards via JS -->
             </div>
@@ -124,6 +147,6 @@
     </div>
 
     <!-- Application Script -->
-    <script src="app.js?v=artwork-prices-20261221"></script>
+    <script src="app.js?v=catalog-rental-20261221"></script>
 </body>
 </html>
