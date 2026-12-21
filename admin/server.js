@@ -105,6 +105,7 @@ function serializeArtwork(entry) {
     // priceKrw: the artist's own hand-set domestic (KRW) price. When present
     // it takes over from the automatic live-exchange-rate conversion.
     if (entry.soldOut) fields.push(["soldOut", "true"]);
+    if (entry.notForSale) fields.push(["notForSale", "true"]);
     if (entry.priceKrw) fields.push(["priceKrw", JSON.stringify(entry.priceKrw)]);
     if (entry.descriptionKo) fields.push(["descriptionKo", JSON.stringify(entry.descriptionKo)]);
     if (entry.shippingNoteKo) fields.push(["shippingNoteKo", JSON.stringify(entry.shippingNoteKo)]);
@@ -194,6 +195,7 @@ function fieldsFromPayload(data) {
         color,
         isNew,
         soldOut,
+        notForSale,
         dimensions,
         material,
         year,
@@ -218,6 +220,7 @@ function fieldsFromPayload(data) {
         color: color || "terracotta",
         isNew: !!isNew,
         soldOut: !!soldOut,
+        notForSale: !!notForSale,
         dimensions: dimensions || "",
         material: material || "",
         year: year || "",

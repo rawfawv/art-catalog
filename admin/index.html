@@ -226,7 +226,7 @@
         </div>
 
         <div class="field">
-            <label for="priceKrw">국내 판매가 (원화, 선택)</label>
+            <label for="priceKrw">판매가 (원화, 입력 시 모든 방문자에게 표시)</label>
             <input type="text" id="priceKrw" placeholder="예: ₩3,000,000 (비워두면 실시간 환율로 자동 환산된 가격이 표시됩니다)">
         </div>
 
@@ -253,6 +253,11 @@
         <div class="checkbox-field">
             <input type="checkbox" id="soldOut">
             <label for="soldOut">SOLD (판매 완료) 표시</label>
+        </div>
+
+        <div class="checkbox-field">
+            <input type="checkbox" id="notForSale">
+            <label for="notForSale">NOT FOR SALE (판매하지 않음) 표시</label>
         </div>
 
         <div class="field">
@@ -336,7 +341,7 @@ async function loadArtworks() {
         artworksCache = result.artworks;
         artworkSelect.innerHTML =
             '<option value="">-- 작품을 선택하세요 --</option>' +
-            artworksCache.map((a) => `<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.price)})</option>`).join("");
+            artworksCache.map((a) => `<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.notForSale ? "판매하지 않음" : a.soldOut ? "판매 완료" : (a.priceKrw || a.price))})</option>`).join("");
     } catch (err) {
         artworkSelect.innerHTML = '<option value="">불러오기 실패</option>';
         showStatus(false, "작품 목록을 불러오지 못했습니다: " + err.message);
@@ -369,6 +374,7 @@ function fillFormFromArtwork(art) {
     document.getElementById("color").value = art.color || "terracotta";
     document.getElementById("isNew").checked = !!art.isNew;
     document.getElementById("soldOut").checked = !!art.soldOut;
+    document.getElementById("notForSale").checked = !!art.notForSale;
     document.getElementById("shippingNote").value = art.shippingNote || "";
     document.getElementById("shippingNoteKo").value = art.shippingNoteKo || "";
     document.getElementById("description").value = art.description || "";
@@ -437,6 +443,7 @@ form.addEventListener("submit", async (e) => {
         color: document.getElementById("color").value,
         isNew: document.getElementById("isNew").checked,
         soldOut: document.getElementById("soldOut").checked,
+        notForSale: document.getElementById("notForSale").checked,
         shippingNote: document.getElementById("shippingNote").value,
         shippingNoteKo: document.getElementById("shippingNoteKo").value,
         description: document.getElementById("description").value,
