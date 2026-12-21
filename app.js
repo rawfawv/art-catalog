@@ -302,7 +302,7 @@ const I18N = {
         ko: "이 작품이 마음에 드셨나요? 언제든 편하게 문의해주세요. 메일함은 매일 확인하고 있어서 빠르게 답장드리겠습니다.",
     },
     send_purchase_inquiry: { en: "Send Purchase Inquiry", ko: "구매 문의 보내기" },
-    sold_out: { en: "SOLD OUT", ko: "품절" },
+    sold_out: { en: "SOLD", ko: "판매 완료" },
     view_artwork: { en: "View Artwork", ko: "작품 보기" },
     badge_original: { en: "ORIGINAL", ko: "오리지널" },
     badge_limited: { en: "LIMITED", ko: "리미티드" },
