@@ -276,7 +276,7 @@ const I18N = {
     mode_rental: { en: "RENTAL · 대여", ko: "대여 · RENTAL" },
     rental_terms_heading: { en: "Rental Terms", ko: "작품 대여 안내" },
     rental_term_period_heading: { en: "Rental period", ko: "대여 기간" },
-    rental_term_period: { en: "Minimum 3 months. Jeju and other islands: minimum 6 months. Availability and delivery arrangements are confirmed before the agreement.", ko: "최소 3개월 (제주 및 도서지역은 최소 6개월). 대여 가능 여부와 일정은 계약 전 확인합니다." },
+    rental_term_period: { en: "Minimum rental period: 3 months. For Jeju and other islands, rentals of 6 months or longer are recommended. Availability and delivery arrangements are confirmed before the agreement.", ko: "최소 대여 기간은 3개월입니다. 제주 및 도서지역은 6개월 이상 대여를 권장합니다. 대여 가능 여부와 일정은 계약 전 확인합니다." },
     rental_term_delivery_heading: { en: "Framing & delivery", ko: "액자 및 운송" },
     rental_term_delivery: { en: "Framing is included in the monthly rental fee. Round-trip artwork transport is not included; delivery and any installation costs are quoted separately.", ko: "월 대여료에 액자비가 포함됩니다. 작품 왕복 운송비는 미포함이며, 운송비 및 필요한 경우 설치비는 별도 안내드립니다." },
     rental_term_damage_heading: { en: "Artwork care & damage", ko: "작품 관리 및 훼손" },
