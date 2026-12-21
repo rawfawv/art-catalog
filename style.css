@@ -1579,3 +1579,38 @@ button {
     .catalog-mode-selector { gap: 8px; padding: 12px 12px; }
     .catalog-mode-btn { min-height: 64px; padding: 12px 8px; font-size: clamp(16px, 4.5vw, 20px); }
 }
+
+
+/* Search stays at the header; popup is only visible on demand. */
+.header-search-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 24px;
+    width: min(440px, calc(100vw - 48px));
+    min-height: 52px;
+    background: var(--white);
+    border: 2px solid var(--black);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.header-search-panel input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 34px 14px 2px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.header-search-panel:focus-within { outline: 2px solid var(--neon-yellow); }
+.header-search-panel #search-clear-btn {
+    position: absolute;
+    right: 12px;
+    padding: 6px;
+    font-size: 22px;
+}
+.search-btn[aria-expanded="true"] { border-color: var(--black); }
+.search-btn:focus-visible, .header-search-panel #search-clear-btn:focus-visible { outline: 2px solid var(--black); }
+@media (max-width: 600px) {
+    .header-search-panel { left: 12px; width: calc(100vw - 24px); }
+}

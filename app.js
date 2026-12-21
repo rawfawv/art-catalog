@@ -189,7 +189,8 @@ let currentSort = "NEW"; // NEW, ARTIST, TITLE
 const catalogGrid = document.getElementById("catalog-grid");
 const catalogModeButtons = document.querySelectorAll("[data-catalog-mode]");
 const rentalTerms = document.getElementById("rental-terms");
-const purchaseInfo = document.getElementById("purchase-info");
+const searchBtn = document.getElementById("search-btn");
+const headerSearchPanel = document.getElementById("header-search-panel");
 const searchInput = document.getElementById("catalog-search-input");
 const searchClearBtn = document.getElementById("search-clear-btn");
 const navLinks = document.querySelectorAll(".nav-link, .mobile-nav-link");
@@ -319,7 +320,6 @@ const I18N = {
     spec_dimensions: { en: "Dimensions", ko: "실제규격" },
     spec_material: { en: "Material", ko: "재질" },
     spec_year: { en: "Year", ko: "제작연도" },
-    pricing_inquiry: { en: "For purchase inquiries, please get in touch by <a href=\"mailto:jiwooon513@gmail.com\">email</a> or <a href=\"https://www.instagram.com/racacafa.art/\">Instagram DM</a>.", ko: "작품 구매를 원하시는 분은 <a href=\"mailto:jiwooon513@gmail.com\">메일</a>이나 <a href=\"https://www.instagram.com/racacafa.art/\">인스타그램 DM</a>으로 문의해 주세요." },
     estimated_price: { en: "Price:", ko: "판매가:" },
     sale_status: { en: "Status:", ko: "판매 상태:" },
     purchase_heading: { en: "Purchase Inquiry", ko: "구매 문의" },
@@ -404,7 +404,6 @@ function updateCatalogMode() {
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
     });
-    if (purchaseInfo) purchaseInfo.classList.toggle("hidden", currentCatalogMode === "rental");
     if (rentalTerms) rentalTerms.classList.toggle("hidden", currentCatalogMode !== "rental");
 }
 
@@ -606,8 +605,36 @@ function initEventListeners() {
         button.addEventListener("click", () => setCatalogMode(button.dataset.catalogMode));
     });
 
-    // Search input (index.html only)
-    if (searchInput && searchClearBtn) {
+    // Header search opens only on demand (index.html only).
+    if (searchBtn && headerSearchPanel && searchInput && searchClearBtn) {
+        const closeSearch = () => {
+            headerSearchPanel.classList.add("hidden");
+            searchBtn.setAttribute("aria-expanded", "false");
+            if (currentSearchQuery || searchInput.value) {
+                searchInput.value = "";
+                currentSearchQuery = "";
+                searchClearBtn.style.display = "none";
+                renderCatalog();
+            }
+        };
+        searchBtn.addEventListener("click", () => {
+            if (headerSearchPanel.classList.contains("hidden")) {
+                headerSearchPanel.classList.remove("hidden");
+                searchBtn.setAttribute("aria-expanded", "true");
+                searchInput.focus();
+            } else {
+                closeSearch();
+            }
+        });
+        [searchBtn, headerSearchPanel].forEach((element) => {
+            element.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && !headerSearchPanel.classList.contains("hidden")) {
+                    event.preventDefault();
+                    closeSearch();
+                    searchBtn.focus();
+                }
+            });
+        });
         searchInput.addEventListener("input", (e) => {
             currentSearchQuery = e.target.value.trim().toLowerCase();
             searchClearBtn.style.display = currentSearchQuery.length > 0 ? "block" : "none";
@@ -933,9 +960,11 @@ function updateDetailCommerce(art) {
     priceLabel.textContent = t(priceLabel.dataset.i18n);
     if (purchaseInquiryCta) {
         purchaseInquiryCta.classList.toggle("hidden", unavailable);
+        const inquiryText = purchaseInquiryCta.querySelector(".purchase-inquiry-text");
+        if (inquiryText) inquiryText.classList.toggle("hidden", !rental);
         const labels = [
             [".purchase-heading", rental ? "rental_heading" : "purchase_heading"],
-            [".purchase-inquiry-text", rental ? "rental_inquiry_text" : "pricing_inquiry"],
+            [".purchase-inquiry-text", "rental_inquiry_text"],
             [".email-inquiry-btn", rental ? "send_rental_inquiry" : "send_purchase_inquiry"],
         ];
         labels.forEach(([selector, key]) => {

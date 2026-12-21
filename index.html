@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=catalog-tabs-20261221">
+    <link rel="stylesheet" href="style.css?v=header-search-20261221">
 </head>
 <body>
 
@@ -19,10 +19,14 @@
         <header class="neon-header">
             <div class="header-left">
                 <a href="index.html" class="logo" id="logo-btn">RAWFAW Art</a>
-                <button class="search-btn" id="search-btn">
+                <button type="button" class="search-btn" id="search-btn" aria-expanded="false" aria-controls="header-search-panel">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <span data-i18n="search">SEARCH</span>
                 </button>
+                <div id="header-search-panel" class="header-search-panel hidden" role="search">
+                    <input type="text" id="catalog-search-input" aria-label="Search artworks or artists" data-i18n-placeholder="search_placeholder" placeholder="Search artworks or artists...">
+                    <button type="button" id="search-clear-btn" aria-label="Clear search">&times;</button>
+                </div>
             </div>
 
             <nav class="header-nav">
@@ -59,17 +63,8 @@
             <button type="button" class="catalog-mode-btn" data-catalog-mode="rental" aria-pressed="false" data-i18n="mode_rental">RENTAL · 대여</button>
         </nav>
 
-        <!-- Filter / Layout Switcher Controls (Reference Image 2) -->
-        <section class="controls-bar">
-            <div class="control-group search-bar-container" id="inline-search-container">
-                <input type="text" id="catalog-search-input" data-i18n-placeholder="search_placeholder" placeholder="Search artworks or artists...">
-                <button id="search-clear-btn">&times;</button>
-            </div>
-        </section>
-
         <!-- Main Catalog Grid Container -->
         <main class="catalog-container">
-            <p id="purchase-info" data-i18n="pricing_inquiry">For purchase inquiries, please get in touch by <a href="mailto:jiwooon513@gmail.com">email</a> or <a href="https://www.instagram.com/racacafa.art/">Instagram DM</a>.</p>
             <section id="rental-terms" class="rental-terms hidden" aria-labelledby="rental-terms-heading">
                 <h2 id="rental-terms-heading" data-i18n="rental_terms_heading">Rental Terms</h2>
                 <div class="rental-terms-grid">
@@ -135,7 +130,7 @@
 
                 <div class="purchase-inquiry-cta">
                     <h4 class="purchase-heading" data-i18n="purchase_heading">Purchase Inquiry</h4>
-                    <p class="purchase-inquiry-text" data-i18n="pricing_inquiry">For artwork pricing, please get in touch by <a href="mailto:jiwooon513@gmail.com">email</a> or <a href="https://www.instagram.com/racacafa.art/">Instagram DM</a>.</p>
+                    <p class="purchase-inquiry-text hidden" data-i18n="rental_inquiry_text"></p>
                     <button type="button" class="email-inquiry-btn" id="btn-email-inquiry" data-i18n="send_purchase_inquiry">Send Purchase Inquiry</button>
                 </div>
 
@@ -147,6 +142,6 @@
     </div>
 
     <!-- Application Script -->
-    <script src="app.js?v=catalog-tabs-20261221"></script>
+    <script src="app.js?v=header-search-20261221"></script>
 </body>
 </html>
