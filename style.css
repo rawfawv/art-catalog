@@ -1524,23 +1524,23 @@ button {
 .catalog-mode-selector {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 8px;
     width: 100%;
-    max-width: 1440px;
+    max-width: 620px;
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 12px 20px 0;
     background: var(--light-bg);
 }
 .catalog-mode-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 76px;
-    padding: 16px 12px;
+    min-height: 46px;
+    padding: 9px 10px;
     background: var(--white);
-    border: 2px solid var(--black);
-    font-size: clamp(19px, 2.1vw, 26px);
-    font-weight: 900;
+    border: 1.5px solid var(--black);
+    font-size: 16px;
+    font-weight: 700;
     text-align: center;
     letter-spacing: 0.015em;
     line-height: 1.2;
@@ -1576,8 +1576,8 @@ button {
     .rental-terms { padding: 18px; margin-bottom: 18px; }
     .rental-terms-grid { grid-template-columns: 1fr; gap: 15px; }
     .rental-terms-damage { grid-column: auto; }
-    .catalog-mode-selector { gap: 8px; padding: 12px 12px; }
-    .catalog-mode-btn { min-height: 64px; padding: 12px 8px; font-size: clamp(16px, 4.5vw, 20px); }
+    .catalog-mode-selector { gap: 8px; padding: 10px 12px 0; }
+    .catalog-mode-btn { min-height: 44px; padding: 9px 6px; font-size: 14px; }
 }
 
 
