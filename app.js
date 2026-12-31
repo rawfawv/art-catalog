@@ -2,7 +2,8 @@
 // Artwork Dataset
 // ==========================================================================
 const SHOW_ARTWORK_PRICES = true;
-const RENTAL_RATE = 0.04;
+const LONG_TERM_RENTAL_RATE = 0.03;
+const SHORT_TERM_RENTAL_RATE = 0.04;
 
 const ARTWORKS_DATA = [
     {
@@ -276,12 +277,13 @@ const I18N = {
     mode_rental: { en: "RENTAL · 대여", ko: "대여 · RENTAL" },
     rental_terms_heading: { en: "Rental Terms", ko: "작품 대여 안내" },
     rental_term_period_heading: { en: "Rental period", ko: "대여 기간" },
-    rental_term_period: { en: "Minimum rental period: 3 months. For Jeju and other islands, rentals of 6 months or longer are recommended. Availability and delivery arrangements are confirmed before the agreement.", ko: "최소 대여 기간은 3개월입니다. 제주 및 도서지역은 6개월 이상 대여를 권장합니다. 대여 가능 여부와 일정은 계약 전 확인합니다." },
+    rental_term_period: { en: "Minimum rental period: 3 months. Monthly rental fees are 3% of the artwork price for contracts of 6 months or longer, and 4% for shorter contracts. Listed prices are based on rentals of 6 months or longer. For Jeju and other islands, rentals of 6 months or longer are recommended. Availability and delivery arrangements are confirmed before the agreement.", ko: "최소 대여 기간은 3개월입니다. 월 대여료는 6개월 이상 대여 시 판매가의 3%, 6개월 미만 대여 시 판매가의 4%가 적용됩니다. 카탈로그의 대여료는 6개월 이상 계약 기준입니다. 제주 및 도서지역은 6개월 이상 대여를 권장합니다. 대여 가능 여부와 일정은 계약 전 확인합니다." },
     rental_term_delivery_heading: { en: "Framing & delivery", ko: "액자 및 운송" },
     rental_term_delivery: { en: "Framing is included in the monthly rental fee. Round-trip artwork transport is not included; delivery and any installation costs are quoted separately.", ko: "월 대여료에 액자비가 포함됩니다. 작품 왕복 운송비는 미포함이며, 운송비 및 필요한 경우 설치비는 별도 안내드립니다." },
     rental_term_damage_heading: { en: "Artwork care & damage", ko: "작품 관리 및 훼손" },
     rental_term_damage: { en: "We document the artwork’s condition at handover and return. If damage, staining, theft or loss is attributable to the renter, the renter is responsible under the rental agreement for necessary restoration costs and substantiated loss in value. If restoration is impossible or the artwork is lost, damages are assessed with reference to the agreed artwork value and actual loss. Existing damage and normal ageing are excluded. Report damage immediately and do not attempt repairs without the artist’s approval.", ko: "작품 인수·반납 시 상태를 함께 확인합니다. 대여자의 귀책사유로 훼손·오염·도난·분실이 발생한 경우 계약에 따라 복원비 및 확인된 가치 하락분을 배상합니다. 복원 불가 또는 분실·도난 시 계약서에 명시한 작품 평가액과 실제 손해를 기준으로 배상액을 산정합니다. 기존 손상과 자연적인 노화는 제외하며, 훼손 시 즉시 알려주시고 임의로 수리하지 말아 주세요." },
     monthly_rental: { en: "Monthly rental:", ko: "월 대여료:" },
+    rental_rate_note: { en: "Listed fee: 6 months or longer (3% of artwork price per month). For shorter rentals (4% per month): {shortPrice}.", ko: "표시된 대여료는 6개월 이상 계약 기준(판매가의 3%)입니다. 6개월 미만 대여 시: {shortPrice} (판매가의 4%)." },
     rental_terms_note: { en: "Detailed conditions are set out in a separate artwork rental agreement.", ko: "세부 조건은 별도 작품 대여 계약서를 통해 확정합니다." },
     rental_shipping_note: { en: "Framing included. Round-trip artwork transport and any installation costs are quoted separately.", ko: "액자비 포함 · 왕복 운송비 미포함 (필요 시 설치비 별도)" },
     rental_heading: { en: "Rental Inquiry", ko: "대여 문의" },
@@ -386,10 +388,10 @@ function isRentable(art) {
     return !isUnavailable(art);
 }
 
-function formatRentalPrice(art) {
+function formatRentalPrice(art, rate = LONG_TERM_RENTAL_RATE) {
     const priceKrw = Number(String(art.priceKrw || "").replace(/[^0-9]/g, ""));
     if (!priceKrw) return t("rental_price_inquiry");
-    const rentKrw = Math.round(priceKrw * RENTAL_RATE);
+    const rentKrw = Math.round(priceKrw * rate);
     const amount = rentKrw.toLocaleString("ko-KR");
     return currentLang === "ko" ? "월 " + amount + "원" : "KRW " + amount + " / month";
 }
@@ -975,7 +977,8 @@ function updateDetailCommerce(art) {
             }
         });
     }
-    const note = unavailable ? "" : rental ? t("rental_shipping_note") : art.shippingNote ? getShippingNote(art) : "";
+    const rateNote = t("rental_rate_note").replace("{shortPrice}", formatRentalPrice(art, SHORT_TERM_RENTAL_RATE));
+    const note = unavailable ? "" : rental ? `${rateNote} ${t("rental_shipping_note")}` : art.shippingNote ? getShippingNote(art) : "";
     detailShippingNote.textContent = note;
     detailShippingNote.classList.toggle("hidden", !note);
 }
